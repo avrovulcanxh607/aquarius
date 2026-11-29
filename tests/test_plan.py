@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from aquarius.planner import Picker, plan, read_plan, rollback
+from aquarius.planner import Picker, Slot, build_events, plan, read_plan, rollback
 from aquarius.settings import Settings
 from aquarius.store import Data
 
@@ -191,3 +191,18 @@ def test_replan_during_ident_keeps_full_ident(data, settings):
 	second = plan(data, settings, later)
 	assert [e for e in second if e.start <= later < e.end] == [ident]
 	assert next(e for e in second if e.kind == "programme").start == ident.end
+
+
+def test_plan_survives_foreign_state_and_plan_files(data, settings):
+	set_schedule(data, daily_schedule())
+	data.write(data.state_path, {"played": {"a": ["x", "y"]}, "rotation": {"a": "z"}})
+	data.write(data.plan_path(date(2026, 11, 28)), ["junk"])
+	assert plan(data, settings, NOW)
+
+
+def test_skip_message_names_the_problem(data, settings):
+	data.write(data.programme_path("old"), {"title": "Old", "episodes": [{"url": "a.mp4"}]})
+	set_schedule(data, {"weekdays": {"saturday": [{"start": "10:00", "lists": ["old"]}]}})
+	messages = []
+	build_events([Slot(datetime(2026, 11, 28, 10, 0), ("old",))], datetime(2026, 11, 28, 9, 0), False, datetime(2026, 11, 29), make_picker(data, settings), 12, log=messages.append)
+	assert "none has both file and duration" in messages[0]

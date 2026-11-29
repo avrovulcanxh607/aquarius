@@ -7,13 +7,28 @@ from .store import Data
 
 def main():
 	parser = argparse.ArgumentParser(prog="aquarius")
-	parser.add_argument("command", choices=["play", "web"])
+	parser.add_argument("command", choices=["play", "web", "import"])
+	parser.add_argument("source", nargs="?", help="folder with old programme json files (import only)")
 	parser.add_argument("--data", default="data")
 	args = parser.parse_args()
 
 	data = Data(Path(args.data))
 	settings = load_settings(data)
-	if args.command == "play":
+	if args.command == "import":
+		from datetime import datetime
+		from .importer import import_old
+		from .planner import plan
+		from .probe import probe_duration
+		if not args.source or not settings.media_root:
+			raise SystemExit("usage: python -m aquarius import <folder with json files>  (media_root must be set in Settings)")
+		# a trailing backslash before the closing quote leaves a stray quote on Windows
+		source = Path(args.source.strip('"'))
+		if not source.is_dir():
+			raise SystemExit(f"not a folder: {source} (do not end the path with a backslash)")
+		if not import_old(data, Path(settings.media_root), source, probe_duration):
+			raise SystemExit(f"no .json files in {source}")
+		plan(data, settings, datetime.now())
+	elif args.command == "play":
 		from .playout import run
 		run(data, settings)
 	else:

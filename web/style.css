@@ -1,14 +1,35 @@
 body {
 	margin: 0;
-	padding: 16px;
+	padding: 8px;
 	background: #008080;
-	min-height: 100vh;
+	height: 100vh;
 	box-sizing: border-box;
 }
 
 .app {
-	max-width: 1100px;
-	margin: 0 auto;
+	height: calc(100vh - 16px);
+	display: flex;
+	flex-direction: column;
+}
+
+.app > .window-body,
+.app > .window-body > .window,
+.app > .window-body > .window > .window-body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.app > .window-body > .window > .window-body {
+	overflow: auto;
+}
+
+section[data-panel] {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
 }
 
 [hidden] {
@@ -16,16 +37,23 @@ body {
 }
 
 .split {
+	flex: 1;
+	min-height: 0;
 	display: flex;
 	gap: 12px;
-	flex-wrap: wrap;
 }
 
 .side {
-	flex: 0 0 220px;
+	flex: 0 0 240px;
+	min-height: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
+}
+
+.side select[size] {
+	flex: 1;
+	min-height: 0;
 }
 
 .side select,
@@ -35,8 +63,9 @@ body {
 }
 
 .main {
-	flex: 1 1 420px;
+	flex: 1;
 	min-width: 0;
+	min-height: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
@@ -50,17 +79,20 @@ body {
 	vertical-align: middle;
 }
 
-.main td select[multiple] {
-	width: 100%;
-}
-
 .main td input[type="text"] {
 	width: 100%;
 	box-sizing: border-box;
 }
 
+.lists {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
 .sunken-panel {
-	max-height: 420px;
+	flex: 1;
+	min-height: 0;
 	overflow: auto;
 }
 

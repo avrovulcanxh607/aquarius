@@ -139,6 +139,37 @@ function renderSlots() {
 	slots.forEach((slot, index) => body.append(slotRow(slots, slot, index)));
 }
 
+// One drop-down per programme list in a slot, plus a button to add another.
+function listsCell(slot) {
+	const cell = h("div", { className: "lists" });
+	const draw = () => {
+		cell.replaceChildren();
+		slot.lists ||= [];
+		slot.lists.forEach((id, i) => {
+			const known = programmes.some((p) => p.id === id);
+			const select = h("select", { ariaLabel: "Programme list" },
+				h("option", { value: "", text: "(remove)" }),
+				...(known ? [] : [h("option", { value: id, text: `${id} (missing)`, selected: true })]),
+				...programmes.map((p) => h("option", { value: p.id, text: p.title, selected: p.id === id })));
+			select.addEventListener("change", () => {
+				if (select.value) slot.lists[i] = select.value;
+				else slot.lists.splice(i, 1);
+				draw();
+			});
+			cell.append(select);
+		});
+		const add = h("button", { type: "button", text: "+", title: "Add another list to rotate with" });
+		add.addEventListener("click", () => {
+			const free = programmes.find((p) => !slot.lists.includes(p.id));
+			if (free) slot.lists.push(free.id);
+			draw();
+		});
+		cell.append(add);
+	};
+	draw();
+	return cell;
+}
+
 function slotRow(slots, slot, index) {
 	const time = h("input", { type: "time", value: slot.start || "" });
 	time.addEventListener("change", () => { slot.start = time.value; });
@@ -160,9 +191,7 @@ function slotRow(slots, slot, index) {
 		what = h("input", { type: "text", value: slot.scene, ariaLabel: "Scene name" });
 		what.addEventListener("input", () => { slot.scene = what.value; });
 	} else {
-		what = h("select", { multiple: true, size: Math.min(4, Math.max(2, programmes.length)), ariaLabel: "Programme lists" },
-			...programmes.map((p) => h("option", { value: p.id, text: p.title, selected: (slot.lists || []).includes(p.id) })));
-		what.addEventListener("change", () => { slot.lists = [...what.selectedOptions].map((o) => o.value); });
+		what = listsCell(slot);
 	}
 
 	const remove = h("button", { type: "button", text: "Remove" });

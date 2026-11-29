@@ -110,7 +110,7 @@ def build_events(slots, cursor, prev_is_programme, horizon_end, pick, ident_seco
 			continue
 		episode = pick(slot.lists, slot.start)
 		if episode is None:
-			log(f"skipping {slot.start:%Y-%m-%d %H:%M} {list(slot.lists)}: no episode available")
+			log(f"skipping {slot.start:%Y-%m-%d %H:%M} {list(slot.lists)}: no episode available ({getattr(pick, 'problem', 'unknown')})")
 			continue
 		if cursor < start:
 			events += fill_events(cursor, start, ident_seconds)
@@ -133,6 +133,7 @@ class Picker:
 	def __init__(self, data, settings, state, rng):
 		self.data, self.settings, self.state, self.rng = data, settings, state, rng
 		self._programmes = {}
+		self.problem = ""
 
 	def _programme(self, list_id):
 		if list_id not in self._programmes:
@@ -145,6 +146,7 @@ class Picker:
 	def _pick_from(self, list_id, when):
 		programme = self._programme(list_id)
 		if not isinstance(programme, dict):
+			self.problem = f"{list_id}: programme file missing or unreadable"
 			return None
 		episodes = programme.get("episodes", [])
 		valid = [
@@ -152,6 +154,7 @@ class Picker:
 			if isinstance(ep, dict) and ep.get("file") and isinstance(ep.get("duration"), (int, float)) and ep["duration"] > 0
 		]
 		if not valid:
+			self.problem = f"{list_id}: {len(episodes)} episodes but none has both file and duration"
 			return None
 		played = self.state.setdefault("played", {}).setdefault(list_id, [])
 		done = {p["index"] for p in played}
@@ -184,6 +187,20 @@ class Picker:
 		return None
 
 
+def clean_state(raw):
+	# drop anything that is not in the current state format (for example a file from an older version)
+	state = {"played": {}, "rotation": {}}
+	if not isinstance(raw, dict):
+		return state
+	for list_id, played in (raw.get("played") if isinstance(raw.get("played"), dict) else {}).items():
+		if isinstance(played, list):
+			state["played"][list_id] = [p for p in played if isinstance(p, dict) and isinstance(p.get("index"), int) and isinstance(p.get("time"), str)]
+	for key, value in (raw.get("rotation") if isinstance(raw.get("rotation"), dict) else {}).items():
+		if isinstance(value, int):
+			state["rotation"][key] = value
+	return state
+
+
 def rollback(state, after):
 	for list_id, played in state.get("played", {}).items():
 		played[:] = [p for p in played if datetime.fromisoformat(p["time"]) <= after]
@@ -192,7 +209,11 @@ def rollback(state, after):
 def read_plan(data):
 	events = []
 	for path in data.plan_dir.glob("*.json"):
-		events += [event_from_dict(d) for d in data.read(path, [])]
+		try:
+			events += [event_from_dict(d) for d in data.read(path, [])]
+		except (TypeError, KeyError, ValueError):
+			# a plan file in an unknown format is replaced at the next replan
+			continue
 	return sorted(events, key=lambda e: e.start)
 
 
@@ -249,7 +270,7 @@ def plan(data, settings, now, rng=None):
 				if start > now or (last_started is not None and start > last_started):
 					slots.append(Slot(start, tuple(s.get("lists", ())), s.get("scene", "")))
 					pending = pending or start <= now
-		state = data.read(data.state_path, {})
+		state = clean_state(data.read(data.state_path, {}))
 		rollback(state, last_started if pending else now)
 		events = build_events(slots, cursor, prev_is_programme, horizon_end, Picker(data, settings, state, rng), settings.ident_seconds)
 		if on_air and on_air.kind not in ("programme", "scene"):

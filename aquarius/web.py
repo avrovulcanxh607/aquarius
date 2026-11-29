@@ -3,6 +3,7 @@ import math
 import mimetypes
 import re
 import threading
+import traceback
 from dataclasses import asdict, fields
 from datetime import datetime
 from pathlib import PurePosixPath, PureWindowsPath
@@ -235,6 +236,7 @@ def make_server(data, host, port, web_root, clock=datetime.now, probe=probe_dura
 			except ApiError as e:
 				self._send(e.status, {"error": str(e)})
 			except Exception as e:
+				traceback.print_exc()
 				self._send(500, {"error": f"internal error: {e}"})
 
 		def do_GET(self):
