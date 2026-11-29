@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aquarius</title>
+<link rel="stylesheet" href="vendor/98.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="window app">
+	<div class="title-bar">
+		<div class="title-bar-text">Aquarius</div>
+	</div>
+	<div class="window-body">
+		<menu role="tablist" id="tabs">
+			<li role="tab" aria-selected="true"><a href="#schedule">Schedule</a></li>
+			<li role="tab"><a href="#programmes">Programmes</a></li>
+			<li role="tab"><a href="#settings">Settings</a></li>
+			<li role="tab"><a href="#epg">EPG</a></li>
+		</menu>
+		<div class="window" role="tabpanel">
+			<div class="window-body">
+
+				<section id="schedule" data-panel>
+					<div class="split">
+						<div class="side">
+							<label for="day-list">Day</label>
+							<select id="day-list" size="14"></select>
+							<div class="field-row">
+								<input type="date" id="new-date" aria-label="New date">
+								<button type="button" id="add-date">Add date</button>
+							</div>
+							<button type="button" id="remove-date">Remove this date</button>
+						</div>
+						<div class="main">
+							<p id="day-help"></p>
+							<div class="sunken-panel">
+								<table class="interactive" id="slots">
+									<thead><tr><th>Start</th><th>Type</th><th>Programme list(s) or scene</th><th></th></tr></thead>
+									<tbody></tbody>
+								</table>
+							</div>
+							<div class="actions">
+								<button type="button" id="add-slot">Add slot</button>
+								<button type="button" id="save-schedule" data-save>Save schedule</button>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section id="programmes" data-panel hidden>
+					<div class="split">
+						<div class="side">
+							<label for="programme-list">Programmes</label>
+							<select id="programme-list" size="12"></select>
+							<div class="field-row">
+								<input type="text" id="new-programme" aria-label="New programme id" placeholder="new_id" pattern="[a-z0-9_]+">
+								<button type="button" id="add-programme">New</button>
+							</div>
+						</div>
+						<div class="main" id="programme-editor" hidden>
+							<div class="field-row-stacked">
+								<label for="p-title">Title</label>
+								<input type="text" id="p-title">
+							</div>
+							<div class="field-row-stacked">
+								<label for="p-description">Description</label>
+								<textarea id="p-description" rows="2"></textarea>
+							</div>
+							<div class="sunken-panel">
+								<table class="interactive" id="episodes">
+									<thead><tr><th>File</th><th>Seconds</th><th></th></tr></thead>
+									<tbody></tbody>
+								</table>
+							</div>
+							<div class="field-row">
+								<label for="scan-folder">Folder in media root</label>
+								<input type="text" id="scan-folder">
+								<button type="button" id="scan" data-save>Scan</button>
+							</div>
+							<div class="actions">
+								<button type="button" id="save-programme" data-save>Save programme</button>
+								<button type="button" id="delete-programme">Delete</button>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section id="settings" data-panel hidden>
+					<form id="settings-form"></form>
+					<div class="actions">
+						<button type="button" id="save-settings" data-save>Save settings</button>
+					</div>
+					<p>Changes to the OBS, scene and web settings need a restart of <code>play</code> or <code>web</code>.</p>
+				</section>
+
+				<section id="epg" data-panel hidden>
+					<div class="actions"><button type="button" id="refresh-epg">Refresh</button></div>
+					<div class="sunken-panel">
+						<table id="epg-table">
+							<thead><tr><th>Time</th><th>Title</th><th>Description</th></tr></thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</section>
+
+			</div>
+		</div>
+	</div>
+	<div class="status-bar">
+		<p class="status-bar-field" id="status" role="status">Ready</p>
+		<p class="status-bar-field" id="busy"></p>
+	</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

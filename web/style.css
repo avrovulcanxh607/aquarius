@@ -1,0 +1,102 @@
+body {
+	margin: 0;
+	padding: 16px;
+	background: #008080;
+	min-height: 100vh;
+	box-sizing: border-box;
+}
+
+.app {
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+.split {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.side {
+	flex: 0 0 220px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.side select,
+.side input[type="text"] {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.main {
+	flex: 1 1 420px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.main table {
+	width: 100%;
+}
+
+.main td {
+	vertical-align: middle;
+}
+
+.main td select[multiple] {
+	width: 100%;
+}
+
+.main td input[type="text"] {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.sunken-panel {
+	max-height: 420px;
+	overflow: auto;
+}
+
+.actions {
+	display: flex;
+	gap: 8px;
+}
+
+.field-row-stacked textarea,
+.field-row-stacked input {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+#settings-form fieldset {
+	margin-bottom: 8px;
+}
+
+#settings-form .field-row {
+	margin-bottom: 4px;
+}
+
+#settings-form label {
+	min-width: 190px;
+}
+
+#epg-table .day td {
+	background: #000080;
+	color: #fff;
+	font-weight: bold;
+}
+
+#epg-table td {
+	vertical-align: top;
+}
+
+td.nowrap {
+	white-space: nowrap;
+}
